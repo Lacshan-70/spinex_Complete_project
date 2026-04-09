@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-spinex}
+      POSTGRES_USER: ${POSTGRES_USER:-spinex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-spinex-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-spinex} -d ${POSTGRES_DB:-spinex}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-replace-me-with-a-long-random-secret}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace-me-with-a-second-long-random-secret}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${POSTGRES_USER:-spinex}:${POSTGRES_PASSWORD:-spinex-change-me}@db:5432/${POSTGRES_DB:-spinex}}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://127.0.0.1}
+      ML_MODEL_PATH: ${ML_MODEL_PATH:-ml_artifacts/spinex_rf.joblib}
+      ALERT_MAX_PRESSURE: ${ALERT_MAX_PRESSURE:-0.85}
+      ALERT_UNEVEN_STDDEV: ${ALERT_UNEVEN_STDDEV:-0.18}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-1}
+      PORT: 8000
+    volumes:
+      - backend_instance:/app/instance
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+      - "${FRONTEND_SSL_PORT:-443}:443"
+    volumes:
+      - ./.certs:/etc/nginx/ssl:ro
+
+volumes:
+  postgres_data:
+  backend_instance:

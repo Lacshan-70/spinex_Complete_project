@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "SPINEX",
+    "slug": "spinex-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "spinex",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": ["**/*"],
+    "ios": { 
+      "supportsTablet": true,
+      "bundleIdentifier": "com.spinex.mobile"
+    },
+    "android": { 
+      "adaptiveIcon": { "backgroundColor": "#070a0f" },
+      "package": "com.spinex.mobile"
+    }
+  }
+}
